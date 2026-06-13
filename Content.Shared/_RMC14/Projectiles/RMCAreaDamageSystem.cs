@@ -5,6 +5,7 @@ using Content.Shared.Effects;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Projectiles;
+using Robust.Shared.Containers;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 
@@ -17,6 +18,7 @@ public sealed class RMCAreaDamageSystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly RMCSizeStunSystem _sizeStun = default!;
     [Dependency] private readonly SharedColorFlashEffectSystem _colorFlash = default!;
+    [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly INetManager _net = default!;
 
     public override void Initialize()
@@ -56,6 +58,10 @@ public sealed class RMCAreaDamageSystem : EntitySystem
         foreach (var entity in nearbyEntities)
         {
             if(entity.Owner == target || entity == shooter)
+                continue;
+
+            // Don't damage entities that are inside a container, e.g. a larva inside an infected host.
+            if (_container.IsEntityOrParentInContainer(entity))
                 continue;
 
             var fromCoords = _transform.GetMapCoordinates(target);
